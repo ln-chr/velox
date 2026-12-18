@@ -1,0 +1,108 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background-color: #1e1e1e;
+    color: #c4c4c4;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.app-shell { display: flex; flex-direction: column; height: 100vh; }
+
+.topbar {
+    height: 44px;
+    background-color: #323233;
+    border-bottom: 1px solid #171717;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    gap: 8px;
+}
+
+.topbar-group { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+.topbar-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #dcdcdc;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.top-btn {
+    background-color: #424244;
+    color: #dcdcdc;
+    border: 1px solid #555;
+    border-radius: 3px;
+    padding: 4px 8px;
+    font-size: 11px;
+    cursor: pointer;
+}
+.top-btn:hover { background-color: #505053; }
+.top-btn.is-active { background-color: #525252; border-color: #8c8c8c; color: #fff; }
+
+.live-bar { display: flex; align-items: center; gap: 4px; }
+
+.live-toggle-btn {
+    background-color: #1f8a4c;
+    color: #fff;
+    border: 1px solid #27a45c;
+    border-radius: 2px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+}
+.live-toggle-btn.is-off { background-color: #3a3a3d; border-color: #555; color: #c2c2c2; }
+.live-toggle-btn.is-blackout { background-color: #8f1d2c; border-color: #a82436; color: #fff; }
+
+.out-pill {
+    background-color: #262628;
+    color: #9e9e9e;
+    border: 1px solid #3f3f44;
+    border-radius: 2px;
+    padding: 3px 6px;
+    font-size: 10px;
+    cursor: pointer;
+}
+.out-pill.is-on { background-color: #3d4856; border-color: #6b7f96; color: #fff; }
+
+.workspace {
+    --left-width: 210px;
+    --right-width: 290px;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, var(--left-width)) 5px minmax(320px, 1fr) minmax(240px, var(--right-width));
+    overflow: hidden;
+    position: relative;
+}
+
+.resizer {
+    width: 5px;
+    cursor: col-resize;
+    background-color: #161616;
+    z-index: 10;
+    touch-action: none;
+    transition: background-color 0.12s ease;
+}
+.resizer:hover, .resizer.is-dragging { background-color: #2f2f2f; }
+
+body.is-resizing, body.is-resizing * { cursor: col-resize !important; user-select: none !important; }
+
+.mini-btn {
+    background-color: #3a3a3c;
+    color: #d4d4d4;
+    border: 1px solid #4e4e52;
+    border-radius: 2px;
+    padding: 2px 6px;
+    font-size: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.mini-btn:hover { background-color: #4a4a4d; }
+.mini-btn.is-active { background-color: #555559; color: #fff; }

@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velox — ProPresenter Shell</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/canvas.css">
+
+    <script src="js/state.js" defer></script>
+    <script src="js/stage.js" defer></script>
+    <script src="js/sidebar.js" defer></script>
+    <script src="js/canvas.js" defer></script>
+    <script src="js/editor.js" defer></script>
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="topbar-group">
+                <button type="button" class="top-btn" data-top-action="show">Show</button>
+                <button type="button" class="top-btn" data-top-action="edit">Edit</button>
+                <button type="button" class="top-btn" data-top-action="reflow">Reflow</button>
+                <button type="button" class="top-btn" data-top-action="popout">Stage Out</button>
+            </div>
+            <div class="topbar-title" id="topbarTitle">Announcement Loop</div>
+            <div class="topbar-group live-bar">
+                <button type="button" class="live-toggle-btn is-live" id="liveMasterBtn" title="Toggle Live across outputs">LIVE</button>
+                <button type="button" class="out-pill is-on" data-output="monitor" title="Monitor output">Monitor</button>
+                <button type="button" class="out-pill is-on" data-output="mainStage" title="Main Stage popout">Main Stage</button>
+                <button type="button" class="out-pill" data-output="secondMonitor" title="Second Monitor share">2nd Share</button>
+                <span class="live-dot" id="liveIndicator" hidden>LIVE</span>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <aside class="sidebar-left" aria-label="Library and playlist items">
+                <div class="lib-section">
+                    <div class="section-hdr">
+                        <span>LIBRARY</span>
+                        <button type="button" class="mini-btn" id="addLibraryBtn" title="New library">+</button>
+                    </div>
+                    <div class="lib-list" id="libraryList"></div>
+                </div>
+
+                <div class="lib-section">
+                    <div class="section-hdr">
+                        <span>PLAYLIST</span>
+                        <button type="button" class="mini-btn" id="addPlaylistBtn" title="New playlist">+</button>
+                    </div>
+                    <div class="playlist-list" id="playlistList"></div>
+                </div>
+
+                <div class="items-section">
+                    <div class="section-hdr">
+                        <span>ITEMS</span>
+                        <button type="button" class="mini-btn" id="addItemBtn" title="Add song/item">+</button>
+                    </div>
+                    <div class="items-list" id="itemsList"></div>
+                </div>
+            </aside>
+
+            <div class="resizer resizer-left" role="separator" aria-orientation="vertical" aria-label="Resize left sidebar" tabindex="0"></div>
+
+            <main class="main-canvas" aria-label="Slide grid and stage screen">
+                <div class="canvas-header">
+                    <span id="activeItemTitle">Announcement Loop</span>
+                    <div class="canvas-actions">
+                        <button type="button" class="mini-btn" id="addSlideBtn">+ Slide</button>
+                        <button type="button" class="mini-btn" id="toggleStageDrawerBtn">Stage View</button>
+                    </div>
+                </div>
+
+                <div class="slide-grid" id="slideGrid"></div>
+
+                <section class="stage-drawer" id="stageDrawer" aria-label="Stage screen output">
+                    <div class="stage-drawer-bar">
+                        <span id="stageDrawerLabel">Stage Screen · LIVE</span>
+                        <div class="stage-drawer-controls">
+                            <select id="stageLayoutSelect" class="compact-select">
+                                <option value="split">Current + Next</option>
+                                <option value="single">Current Only</option>
+                            </select>
+                            <button type="button" class="mini-btn" id="editStageBtn">Edit Stage</button>
+                            <button type="button" class="mini-btn" id="blackoutBtn">Blackout</button>
+                        </div>
+                    </div>
+
+                    <div class="stage-drawer-screen" id="stageDrawerScreen">
+                        <div class="stage-box">
+                            <div class="stage-tag">CURRENT</div>
+                            <div class="stage-text" id="stageCurrentText"></div>
+                        </div>
+                        <div class="stage-box" id="stageNextBox">
+                            <div class="stage-tag">NEXT</div>
+                            <div class="stage-text" id="stageNextText"></div>
+                        </div>
+                    </div>
+
+                    <div class="stage-edit-panel" id="stageEditPanel" hidden>
+                        <div class="stage-edit-grid">
+                            <label class="stage-field">
+                                <span>Stage Name</span>
+                                <input type="text" id="stageNameInput" class="stage-input">
+                            </label>
+                            <label class="stage-field">
+                                <span>Current Override (optional)</span>
+                                <textarea id="stageCurrentInput" class="stage-textarea" rows="2" placeholder="Leave blank to follow active slide"></textarea>
+                            </label>
+                            <label class="stage-field">
+                                <span>Next Override (optional)</span>
+                                <textarea id="stageNextInput" class="stage-textarea" rows="2" placeholder="Leave blank to follow next slide"></textarea>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+            </main>
+
+            <aside class="sidebar-right">
+                <section class="preview-section" aria-label="Preview">
+                    <div class="preview-box">
+                        <div class="preview-slide-text" id="previewSlideText"></div>
+                        <div class="preview-label" id="previewLabel">Stage Screen · READY</div>
+                    </div>
+                    <nav class="clear-strip" aria-label="Clear controls">
+                        <button type="button" class="clear-btn" data-clear="audio" title="Clear Audio">♪</button>
+                        <button type="button" class="clear-btn" data-clear="messages" title="Clear Messages">➤</button>
+                        <button type="button" class="clear-btn" data-clear="props" title="Clear Props">♟</button>
+                        <button type="button" class="clear-btn" data-clear="announcements" title="Clear Announcements">▲</button>
+                        <button type="button" class="clear-btn" data-clear="slide" title="Clear Slide">▭</button>
+                        <button type="button" class="clear-btn" data-clear="media" title="Clear Media">▣</button>
+                        <button type="button" class="clear-btn" data-clear="video" title="Clear Video Input">▶</button>
+                    </nav>
+                </section>
+
+                <div class="screen-selector">
+                    <select id="screenSelect" aria-label="Screen selector">
+                        <option value="Stage Screen">Stage Screen</option>
+                        <option value="Audience Screen">Audience Screen</option>
+                    </select>
+                </div>
+
+                <section class="transport-bar" aria-label="Transport controls">
+                    <div class="transport-tabs">
+                        <button type="button" class="mode-btn is-active" data-mode="Media" title="Media">▣</button>
+                        <button type="button" class="mode-btn" data-mode="Announcements" title="Announcements">▲</button>
+                        <button type="button" class="mode-btn" data-mode="Audio" title="Audio">♪</button>
+                    </div>
+                    <div class="transport-title">Media Title (0:00 / 3:00)</div>
+                    <div class="transport-scrubber" role="slider" aria-label="Playback position" tabindex="0">
+                        <div class="transport-scrubber-fill"></div>
+                    </div>
+                    <div class="transport-controls">
+                        <button type="button" data-action="back15" title="Back 15s">↺15</button>
+                        <button type="button" class="play-btn" data-action="play" title="Play/Pause">▶</button>
+                        <button type="button" data-action="fwd15" title="Forward 15s">↻15</button>
+                        <button type="button" data-action="reset" title="Reset">⇥</button>
+                        <button type="button" data-action="loop" title="Loop">↻</button>
+                    </div>
+                </section>
+
+                <div class="inspector-tabs" role="tablist">
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" title="Audio">♪</button>
+                    <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" title="Macros">⚡</button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" title="Timers">◷</button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" title="Messages">➤</button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" title="Props">●</button>
+                    <button type="button" class="tab-btn" role="tab" aria-selected="false" title="Stage">⊞</button>
+                </div>
+
+                <section class="inspector-panel" aria-label="Inspector">
+                    <div class="panel-header">
+                        <span id="inspectorTitle">MACROS</span>
+                        <button type="button" class="add-btn" aria-label="Add item">+</button>
+                    </div>
+                    <div class="stage-list"></div>
+                    <div class="panel-header message-header"><span>STAGE MESSAGE</span></div>
+                    <div class="stage-message-box">
+                        <textarea class="stage-message-input" placeholder="Type stage message..."></textarea>
+                    </div>
+                </section>
+            </aside>
+        </div>
+
+        <!-- ProPresenter-style Edit Mode -->
+        <div class="editor-shell" id="editorView" hidden>
+            <div class="editor-main">
+                <aside class="ed-left">
+                    <div class="ed-left-hdr">
+                        <span id="edItemTitle">Announcement Loop</span>
+                        <button type="button" class="mini-btn" id="edAddSlideBtn">+</button>
+                    </div>
+                    <div class="ed-thumbs" id="edThumbs"></div>
+                    <div class="ed-objects-hdr">Objects</div>
+                    <div class="ed-objects-list">
+                        <button type="button" class="ed-obj-row is-active" data-select-obj="text">
+                            <span class="ed-obj-icon">T</span>
+                            <span>TextElement</span>
+                        </button>
+                        <button type="button" class="ed-obj-row" data-select-obj="media">
+                            <span class="ed-obj-icon">▣</span>
+                            <span>MediaElement</span>
+                        </button>
+                    </div>
+                </aside>
+
+                <section class="ed-center">
+                    <div class="ed-ruler">0 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1,000</div>
+                    <div class="ed-canvas-wrap" id="edCanvasWrap">
+                        <div class="ed-slide-stage" id="edSlideStage">
+                            <div class="ed-media-box" id="edMediaLayer">
+                                <img id="edMediaImg" class="ed-media-layer" alt="" hidden>
+                                <video id="edMediaVideo" class="ed-media-layer" autoplay muted loop playsinline hidden></video>
+                                <span class="ed-handle nw" data-handle="nw"></span>
+                                <span class="ed-handle n"  data-handle="n"></span>
+                                <span class="ed-handle ne" data-handle="ne"></span>
+                                <span class="ed-handle e"  data-handle="e"></span>
+                                <span class="ed-handle se" data-handle="se"></span>
+                                <span class="ed-handle s"  data-handle="s"></span>
+                                <span class="ed-handle sw" data-handle="sw"></span>
+                                <span class="ed-handle w"  data-handle="w"></span>
+                            </div>
+
+                            <div class="ed-textbox is-selected" id="edTextBox">
+                                <textarea class="ed-textbox-input" id="edCanvasText" spellcheck="false"></textarea>
+                                <span class="ed-handle nw" data-handle="nw"></span>
+                                <span class="ed-handle n"  data-handle="n"></span>
+                                <span class="ed-handle ne" data-handle="ne"></span>
+                                <span class="ed-handle e"  data-handle="e"></span>
+                                <span class="ed-handle se" data-handle="se"></span>
+                                <span class="ed-handle s"  data-handle="s"></span>
+                                <span class="ed-handle sw" data-handle="sw"></span>
+                                <span class="ed-handle w"  data-handle="w"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ed-coords-bar">
+                        <span id="edCoordsText">X: 128  Y: 101  W: 1024  H: 490</span>
+                        <div class="ed-bg-row">
+                            <button type="button" class="mini-btn" id="edAddMediaBtn">+ Add Media</button>
+                            <button type="button" class="mini-btn" id="edRemoveBgBtn">Remove BG</button>
+                            <input type="file" id="edMediaFileInput" accept="image/*,video/*" hidden>
+                            <label for="edBgColor">Background:</label>
+                            <input type="color" id="edBgColor" value="#1e1f22">
+                        </div>
+                    </div>
+
+                    <div class="ed-notes-bar" id="edNotesBar">
+                        <div class="ed-notes-label">Slide Notes</div>
+                        <textarea id="edNotesInput" class="ed-notes-input" rows="2" placeholder="Add slide notes..."></textarea>
+                    </div>
+                </section>
+
+                <aside class="ed-right">
+                    <div class="ed-inspector-tabs">
+                        <button type="button" class="ed-tab" data-ed-tab="shape">Shape</button>
+                        <button type="button" class="ed-tab is-active" data-ed-tab="text">Text</button>
+                        <button type="button" class="ed-tab" data-ed-tab="build">Media</button>
+                    </div>
+
+                    <div class="ed-pane" id="edPaneShape" hidden>
+                        <div class="ed-row">
+                            <label for="edPosX">X</label>
+                            <input type="number" id="edPosX" class="ed-num">
+                            <label for="edPosY">Y</label>
+                            <input type="number" id="edPosY" class="ed-num">
+                        </div>
+                        <div class="ed-row">
+                            <label for="edWidth">W</label>
+                            <input type="number" id="edWidth" class="ed-num">
+                            <label for="edHeight">H</label>
+                            <input type="number" id="edHeight" class="ed-num">
+                        </div>
+                        <div class="ed-field">
+                            <label for="edOpacity">High / Low (Opacity): <span id="edOpacityVal">100%</span></label>
+                            <input type="range" id="edOpacity" min="10" max="100" value="100">
+                        </div>
+                        <div class="ed-style-btns">
+                            <button type="button" class="ed-tool-btn" id="edLowBtn">Low (35%)</button>
+                            <button type="button" class="ed-tool-btn" id="edHighBtn">High (100%)</button>
+                        </div>
+                    </div>
+
+                    <div class="ed-pane" id="edPaneText">
+                        <div class="ed-field">
+                            <label for="edFontFamily">Font</label>
+                            <select id="edFontFamily" class="ed-select">
+                                <option value="system-ui, -apple-system, sans-serif">System Sans</option>
+                                <option value="Georgia, serif">Georgia</option>
+                                <option value="'Times New Roman', serif">Times New Roman</option>
+                                <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                                <option value="'Courier New', monospace">Courier New</option>
+                                <option value="Impact, Haettenschweiler, sans-serif">Impact</option>
+                            </select>
+                        </div>
+
+                        <div class="ed-row">
+                            <div class="ed-field">
+                                <label for="edFontSize">Size (px)</label>
+                                <input type="number" id="edFontSize" class="ed-num" min="12" max="180" step="2" value="44">
+                            </div>
+                            <div class="ed-field">
+                                <label for="edTextColor">Color</label>
+                                <input type="color" id="edTextColor" class="ed-color" value="#ffffff">
+                            </div>
+                        </div>
+
+                        <div class="ed-style-btns">
+                            <button type="button" class="ed-tool-btn" id="edBoldBtn" title="Bold"><b>B</b></button>
+                            <button type="button" class="ed-tool-btn" id="edItalicBtn" title="Italic"><i>I</i></button>
+                            <button type="button" class="ed-tool-btn" data-align="left" title="Align Left">≡</button>
+                            <button type="button" class="ed-tool-btn is-active" data-align="center" title="Align Center">≣</button>
+                            <button type="button" class="ed-tool-btn" data-align="right" title="Align Right">≡</button>
+                        </div>
+                    </div>
+
+                    <div class="ed-pane" id="edPaneBuild" hidden>
+                        <div class="ed-field">
+                            <label for="edGroupSelect">Slide Group</label>
+                            <select id="edGroupSelect" class="ed-select">
+                                <option value="Verse|#2468a8|verse">Verse</option>
+                                <option value="Chorus|#a62655|chorus">Chorus</option>
+                                <option value="Pre-Chorus|#c93b2b|chorus">Pre-Chorus</option>
+                                <option value="Bridge|#5c2d91|bridge">Bridge</option>
+                                <option value="Tag|#2b7de9|verse">Tag</option>
+                                <option value="Blank|#2c2c2e|blank">Blank</option>
+                            </select>
+                        </div>
+                        <div class="ed-style-btns">
+                            <button type="button" class="ed-tool-btn" id="edPaneAddMediaBtn">Add Media</button>
+                            <button type="button" class="ed-tool-btn" id="edClearMediaBtn">Clear Media</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <footer class="ed-footer">
+                <button type="button" class="ed-footer-btn is-active" id="edToggleNotesBtn">Slide Notes</button>
+                <button type="button" class="ed-footer-btn is-primary" id="edExitShowBtn">Show</button>
+            </footer>
+        </div>
+    </div>
+
+    <div class="ctx-menu" id="ctxMenu" role="menu" hidden>
+        <button type="button" class="ctx-item" data-ctx="edit">Edit</button>
+        <button type="button" class="ctx-item is-danger" data-ctx="delete">Delete</button>
+        <div class="ctx-group-wrap" id="ctxGroupWrap">
+            <button type="button" class="ctx-item ctx-has-sub" data-ctx="group-toggle">
+                <span>Group</span>
+                <span>›</span>
+            </button>
+            <div class="ctx-submenu" id="ctxGroupSubmenu" role="menu" hidden></div>
+        </div>
+    </div>
+
+    <div class="lasso-box" id="lassoBox" hidden></div>
+</body>
+</html>
